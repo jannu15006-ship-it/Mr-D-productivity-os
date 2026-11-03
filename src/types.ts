@@ -13,7 +13,7 @@ export type HabitCompletionMap = Record<string, boolean>; // key: `${habitId}_${
 
 export interface MonthData {
   year: number;
-  month: number; // 0-indexed: 0 = Jan, 5 = June, 10 = Nov
+  month: number; // 0-indexed: 0 = Jan, 10 = Nov
   completions: HabitCompletionMap;
   notes?: Record<number, string>;
 }
@@ -25,7 +25,16 @@ export interface UserStats {
   bestStreak: number;
 }
 
-export type ThemeMode = 'pastel' | 'dark';
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string;
+  isPro: boolean;
+  plan: 'free_trial' | 'pro_monthly';
+  planPrice: string; // "₹20/month"
+  subscribedDate?: string;
+}
 
 export interface WeekMeta {
   weekNum: number;
@@ -36,4 +45,5 @@ export interface WeekMeta {
   accentHex: string;
   badgeHex: string;
   borderHex: string;
+  textHex: string;
 }

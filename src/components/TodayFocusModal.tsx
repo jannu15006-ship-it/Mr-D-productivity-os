@@ -1,6 +1,6 @@
 import React from 'react';
 import { Habit } from '../types';
-import { Check, X, Target, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Check, X, Target, Sparkles } from 'lucide-react';
 
 interface TodayFocusModalProps {
   isOpen: boolean;
@@ -35,50 +35,50 @@ export const TodayFocusModal: React.FC<TodayFocusModalProps> = ({
   const isAllDone = total > 0 && doneCount === total;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fadeIn">
-      <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[85vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-fadeIn">
+      <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl border border-slate-200 flex flex-col max-h-[85vh]">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
               <Target className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-serif font-bold text-slate-800 dark:text-white">
+              <h3 className="text-lg font-serif font-bold text-slate-800">
                 Today Focus Mode
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {monthName} {todayDay}, {year} • Gentle ADHD checklist
+              <p className="text-xs text-slate-400">
+                {monthName} {todayDay}, {year} • ADHD distraction-free checklist
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 transition"
+            className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Progress Banner */}
-        <div className="my-4 p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
+        {/* Progress Banner in Pastel Mint */}
+        <div className="my-4 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
-              Today's Completion
+            <span className="text-xs font-semibold text-emerald-800">
+              Today's Completion Rate
             </span>
-            <span className="text-sm font-serif font-black text-emerald-700 dark:text-emerald-400">
+            <span className="text-sm font-serif font-black text-emerald-700">
               {doneCount} of {total} ({pct}%)
             </span>
           </div>
-          <div className="w-full bg-emerald-200/60 dark:bg-emerald-900/40 h-2.5 rounded-full overflow-hidden">
+          <div className="w-full bg-emerald-200/50 h-2.5 rounded-full overflow-hidden">
             <div
-              className="bg-emerald-500 h-full rounded-full transition-all duration-300"
+              className="bg-emerald-400 h-full rounded-full transition-all duration-300"
               style={{ width: `${pct}%` }}
             />
           </div>
           {isAllDone && (
-            <p className="mt-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-500" /> All daily habits completed! Fantastic job! 🎉
+            <p className="mt-2 text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber-500" /> All daily habits completed! Brilliant job! 🎉
             </p>
           )}
         </div>
@@ -93,18 +93,18 @@ export const TodayFocusModal: React.FC<TodayFocusModalProps> = ({
                 onClick={(e) => onToggleCell(habit.id, todayDay, e.clientX, e.clientY)}
                 className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between select-none ${
                   isChecked
-                    ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                    : 'bg-slate-50/60 border-slate-200/80 hover:bg-slate-100/70 dark:bg-slate-900/40 dark:border-slate-800 dark:hover:bg-slate-700/40'
+                    ? 'bg-rose-50/60 border-rose-200'
+                    : 'bg-[#FAFBF8] border-slate-200 hover:bg-slate-50'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <span className="text-xl">{habit.emoji}</span>
                   <div>
                     <h4
-                      className={`text-sm font-semibold transition ${
+                      className={`text-xs font-semibold transition ${
                         isChecked
-                          ? 'line-through text-slate-400 dark:text-slate-500'
-                          : 'text-slate-800 dark:text-slate-100'
+                          ? 'line-through text-slate-400'
+                          : 'text-slate-800'
                       }`}
                     >
                       {habit.title}
@@ -118,8 +118,8 @@ export const TodayFocusModal: React.FC<TodayFocusModalProps> = ({
                 <div
                   className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all ${
                     isChecked
-                      ? 'bg-emerald-500 text-white shadow-sm cell-pop'
-                      : 'border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
+                      ? 'bg-rose-400 text-white shadow-xs cell-pop'
+                      : 'border-2 border-slate-300 bg-white'
                   }`}
                 >
                   {isChecked && <Check className="w-4 h-4 stroke-[3]" />}
@@ -130,10 +130,10 @@ export const TodayFocusModal: React.FC<TodayFocusModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-end">
+        <div className="pt-4 border-t border-slate-100 flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm transition hover:opacity-90"
+            className="px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white shadow-2xs transition hover:bg-slate-800"
           >
             Done
           </button>

@@ -1,131 +1,74 @@
 import { Habit, MonthData, UserStats } from '../types';
 import { getDaysInMonth } from './calendar';
 
-export const INITIAL_HABITS: Habit[] = [
+// Clean, customizable starter habits for a new user
+export const DEFAULT_HABITS: Habit[] = [
   {
     id: 'h1',
-    title: 'Read 15 pages of a book',
-    emoji: '📖',
-    category: 'learning',
+    title: 'Morning Yoga / Walk',
+    emoji: '🧘',
+    category: 'wellness',
     goalDays: 25,
     createdAt: new Date().toISOString(),
   },
   {
     id: 'h2',
-    title: 'Practice instrument / creative',
-    emoji: '🎸',
-    category: 'routine',
-    goalDays: 22,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'h3',
-    title: 'Complete assignments / deep work',
+    title: 'Deep Work / Coding Session',
     emoji: '💻',
     category: 'focus',
     goalDays: 24,
     createdAt: new Date().toISOString(),
   },
   {
-    id: 'h4',
-    title: 'Wake up before 7:00 AM',
-    emoji: '🌅',
-    category: 'routine',
-    goalDays: 25,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'h5',
-    title: 'No sugar or junk food',
-    emoji: '🥗',
-    category: 'health',
-    goalDays: 26,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'h6',
-    title: 'Organize study desk & space',
-    emoji: '🧹',
-    category: 'routine',
+    id: 'h3',
+    title: 'Read 15 Pages',
+    emoji: '📖',
+    category: 'learning',
     goalDays: 20,
     createdAt: new Date().toISOString(),
   },
   {
-    id: 'h7',
-    title: 'Meditate for 10 minutes',
-    emoji: '🧘',
-    category: 'wellness',
-    goalDays: 22,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'h8',
-    title: 'Drink 2.5L water',
+    id: 'h4',
+    title: 'Hydrate 2.5 Liters',
     emoji: '💧',
     category: 'health',
     goalDays: 30,
     createdAt: new Date().toISOString(),
   },
   {
-    id: 'h9',
-    title: 'Practice language / Spanish',
-    emoji: '🗣️',
-    category: 'learning',
-    goalDays: 20,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'h10',
-    title: 'Skincare morning & night',
-    emoji: '🧴',
-    category: 'wellness',
-    goalDays: 28,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'h11',
-    title: 'Connect with a friend / mentor',
-    emoji: '🤝',
-    category: 'wellness',
-    goalDays: 16,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'h12',
-    title: '30 mins workout / brisk walk',
-    emoji: '🏃',
-    category: 'health',
+    id: 'h5',
+    title: 'Evening Journal & Review',
+    emoji: '✨',
+    category: 'routine',
     goalDays: 22,
     createdAt: new Date().toISOString(),
   },
 ];
 
-const HABITS_KEY = 'mrd_habits_v2';
-const MONTHS_KEY_PREFIX = 'mrd_month_v2_';
-const STATS_KEY = 'mrd_stats_v2';
-const THEME_KEY = 'mrd_theme_v2';
-
-// Generates realistic sample completions mirroring the Streako reference
-export const generateSampleMonthData = (year: number, month: number, habits: Habit[]): Record<string, boolean> => {
-  const completions: Record<string, boolean> = {};
-  const daysInMonth = getDaysInMonth(year, month);
-
-  // Deterministic seed pattern so it matches Streako's ~58% completion
-  habits.forEach((habit, hIdx) => {
-    // Different completion probabilities per habit
-    const baseProb = 0.45 + (12 - hIdx) * 0.025; // Earlier habits have ~75% completion
-    for (let day = 1; day <= daysInMonth; day++) {
-      // Deterministic pseudorandom hash
-      const hash = Math.sin(day * 13.37 + hIdx * 37.11 + month * 5.7) * 10000;
-      const rand = hash - Math.floor(hash);
-      if (rand < baseProb) {
-        completions[`${habit.id}_${day}`] = true;
-      }
-    }
-  });
-
-  return completions;
+export const HABIT_TEMPLATES: Record<string, Omit<Habit, 'id' | 'createdAt'>[]> = {
+  student: [
+    { title: 'Attend Lectures On Time', emoji: '🎓', category: 'routine', goalDays: 22 },
+    { title: 'Revise Daily Notes (1 Hr)', emoji: '📚', category: 'learning', goalDays: 20 },
+    { title: 'Solve 2 DSA Problems', emoji: '💻', category: 'focus', goalDays: 25 },
+    { title: 'Sleep Before 11 PM', emoji: '🌙', category: 'health', goalDays: 26 },
+  ],
+  fitness: [
+    { title: 'Gym / 30 Min Workout', emoji: '🏋️', category: 'health', goalDays: 20 },
+    { title: 'Zero Junk & Sugar', emoji: '🥗', category: 'health', goalDays: 25 },
+    { title: '10,000 Steps Daily', emoji: '🚶', category: 'health', goalDays: 28 },
+    { title: 'Drink 3L Water', emoji: '💧', category: 'health', goalDays: 30 },
+  ],
+  wellness: [
+    { title: 'Morning Meditation (10m)', emoji: '🧘', category: 'wellness', goalDays: 25 },
+    { title: 'Screen-Free 1st Hour', emoji: '📵', category: 'wellness', goalDays: 22 },
+    { title: 'Gratitude Journal', emoji: '📓', category: 'routine', goalDays: 28 },
+    { title: 'Read 20 Mins', emoji: '📖', category: 'learning', goalDays: 20 },
+  ],
 };
+
+const HABITS_KEY = 'mrd_habits_v3';
+const MONTHS_KEY_PREFIX = 'mrd_month_v3_';
+const STATS_KEY = 'mrd_stats_v3';
 
 export const loadHabits = (): Habit[] => {
   try {
@@ -137,7 +80,7 @@ export const loadHabits = (): Habit[] => {
   } catch (err) {
     console.error('Failed to load habits from localStorage', err);
   }
-  return INITIAL_HABITS;
+  return DEFAULT_HABITS;
 };
 
 export const saveHabits = (habits: Habit[]) => {
@@ -148,7 +91,8 @@ export const saveHabits = (habits: Habit[]) => {
   }
 };
 
-export const loadMonthData = (year: number, month: number, currentHabits: Habit[]): MonthData => {
+// Pure clean month data: completely clean completions for user customization!
+export const loadMonthData = (year: number, month: number): MonthData => {
   const key = `${MONTHS_KEY_PREFIX}${year}_${month}`;
   try {
     const raw = localStorage.getItem(key);
@@ -159,12 +103,11 @@ export const loadMonthData = (year: number, month: number, currentHabits: Habit[
     console.error('Failed to load month data', err);
   }
 
-  // If no saved data for this month, initialize with sample data
-  const sampleCompletions = generateSampleMonthData(year, month, currentHabits);
+  // Clean slate for new user entries
   const initialData: MonthData = {
     year,
     month,
-    completions: sampleCompletions,
+    completions: {}, // Empty: user inputs their real entries!
   };
   saveMonthData(initialData);
   return initialData;
@@ -187,10 +130,10 @@ export const loadUserStats = (): UserStats => {
     // Ignore
   }
   return {
-    xp: 2120,
-    level: 6,
-    currentStreak: 12,
-    bestStreak: 21,
+    xp: 0,
+    level: 1,
+    currentStreak: 0,
+    bestStreak: 0,
   };
 };
 
@@ -202,26 +145,14 @@ export const saveUserStats = (stats: UserStats) => {
   }
 };
 
-export const loadTheme = (): 'pastel' | 'dark' => {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'pastel' || saved === 'dark') return saved;
-  } catch {
-    // Ignore
-  }
-  return 'pastel'; // Default to the Streako pastel aesthetic
-};
-
-export const saveTheme = (theme: 'pastel' | 'dark') => {
-  try {
-    localStorage.setItem(THEME_KEY, theme);
-  } catch {
-    // Ignore
-  }
-};
-
-// Export to CSV for spreadsheet compatibility (Excel / Google Sheets)
-export const exportMonthToCSV = (year: number, monthName: string, habits: Habit[], completions: Record<string, boolean>, daysInMonth: number) => {
+// Export to CSV for Excel / Google Sheets
+export const exportMonthToCSV = (
+  year: number,
+  monthName: string,
+  habits: Habit[],
+  completions: Record<string, boolean>,
+  daysInMonth: number
+) => {
   let csv = `Habit,Category,Goal,Achieved,Percentage,`;
   for (let d = 1; d <= daysInMonth; d++) {
     csv += `Day ${d},`;
@@ -253,7 +184,7 @@ export const exportMonthToCSV = (year: number, monthName: string, habits: Habit[
 // Export full backup JSON
 export const exportBackupJSON = (habits: Habit[], monthData: MonthData, stats: UserStats) => {
   const backup = {
-    version: '2.0.0',
+    version: '3.0.0',
     exportDate: new Date().toISOString(),
     habits,
     monthData,

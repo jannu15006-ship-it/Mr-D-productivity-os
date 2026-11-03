@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Habit, MonthData, ThemeMode, UserStats } from './types';
+import { Habit, MonthData, UserProfile, UserStats } from './types';
 import { 
   getDaysInMonth, 
   getWeekMetaList, 
@@ -12,11 +12,16 @@ import {
   saveMonthData, 
   loadUserStats, 
   saveUserStats, 
-  loadTheme, 
-  saveTheme, 
   exportMonthToCSV,
-  exportBackupJSON
+  exportBackupJSON,
+  HABIT_TEMPLATES
 } from './utils/storage';
+import { 
+  loadCurrentUser, 
+  saveCurrentUser, 
+  logoutUser, 
+  DEFAULT_USER 
+} from './utils/auth';
 import { 
   playPop, 
   playUncheck, 
@@ -38,40 +43,38 @@ import { TopHabitsCard } from './components/TopHabitsCard';
 import { HabitSpreadsheet } from './components/HabitSpreadsheet';
 import { TodayFocusModal } from './components/TodayFocusModal';
 import { AiCoachWidget } from './components/AiCoachWidget';
-import { Sparkles, ShieldCheck, RefreshCw } from 'lucide-react';
+import { AuthModal } from './components/AuthModal';
+import { PricingModal } from './components/PricingModal';
+import { ShieldCheck, RefreshCw, Sparkles, Heart } from 'lucide-react';
 
 export const App: React.FC = () => {
   const todayDate = new Date();
   const [currentYear, setCurrentYear] = useState<number>(todayDate.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState<number>(todayDate.getMonth()); // 0-indexed
+  const [currentMonth, setCurrentMonth] = useState<number>(todayDate.getMonth());
 
-  // Persistent States
-  const [habits, setHabits] = useState<Habit[]>(() => loadHabits());
-  const [monthData, setMonthData] = useState<MonthData>(() => 
-    loadMonthData(todayDate.getFullYear(), todayDate.getMonth(), loadHabits())
-  );
-  const [stats, setStats] = useState<UserStats>(() => loadUserStats());
-  const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
-  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
+  // Persistent user session
+  const [currentUser, setCurrentUser] = useState<UserProfile>(() => loadCurrentUser());
+
+  // Modals state
+  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  const [isPricingOpen, setIsPricingOpen] = useState<boolean>(false);
   const [isTodayFocusOpen, setIsTodayFocusOpen] = useState<boolean>(false);
 
-  // Sync theme class to <html> element
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    saveTheme(theme);
-  }, [theme]);
+  // Habits & Month data (Clean, user-customized)
+  const [habits, setHabits] = useState<Habit[]>(() => loadHabits());
+  const [monthData, setMonthData] = useState<MonthData>(() => 
+    loadMonthData(todayDate.getFullYear(), todayDate.getMonth())
+  );
+  const [stats, setStats] = useState<UserStats>(() => loadUserStats());
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
 
-  // Load / reload month data whenever year or month changes
+  // Sync month changes
   useEffect(() => {
-    const data = loadMonthData(currentYear, currentMonth, habits);
+    const data = loadMonthData(currentYear, currentMonth);
     setMonthData(data);
   }, [currentYear, currentMonth]);
 
-  // Save changes
+  // Save changes to LocalStorage
   useEffect(() => {
     saveHabits(habits);
   }, [habits]);
@@ -83,6 +86,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     saveUserStats(stats);
   }, [stats]);
+
+  useEffect(() => {
+    saveCurrentUser(currentUser);
+  }, [currentUser]);
 
   // Calendar calculations
   const daysInMonth = useMemo(() => getDaysInMonth(currentYear, currentMonth), [currentYear, currentMonth]);
@@ -109,7 +116,6 @@ export const App: React.FC = () => {
     let completedTotal = 0;
     const dRates: number[] = [];
 
-    // Compute daily completion rates
     for (let d = 1; d <= daysInMonth; d++) {
       let dCount = 0;
       habits.forEach((h) => {
@@ -121,7 +127,6 @@ export const App: React.FC = () => {
       dRates.push(habitCount > 0 ? (dCount / habitCount) * 100 : 0);
     }
 
-    // Compute weekly rates
     const wRates: number[] = [];
     const wCounts: { completed: number; total: number }[] = [];
 
@@ -137,14 +142,13 @@ export const App: React.FC = () => {
       wRates.push(wPossible > 0 ? (wDone / wPossible) * 100 : 0);
     });
 
-    // Compute ranked habits
     const ranked = habits.map((h) => {
       let done = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         if (completions[`${h.id}_${d}`]) done++;
       }
       const goal = h.goalDays || daysInMonth;
-      const pct = (done / goal) * 100;
+      const pct = goal > 0 ? (done / goal) * 100 : 0;
       return {
         habit: h,
         achievedCount: done,
@@ -183,7 +187,6 @@ export const App: React.FC = () => {
       completions: nextCompletions,
     });
 
-    // Audio & Gamification feedback
     if (willBeChecked) {
       playPop();
       triggerMiniConfetti(clientX, clientY);
@@ -228,7 +231,7 @@ export const App: React.FC = () => {
     }
   };
 
-  // Add Habit
+  // Add Custom Habit
   const handleAddHabit = (newHabit: Omit<Habit, 'id' | 'createdAt'>) => {
     const habit: Habit = {
       ...newHabit,
@@ -240,12 +243,26 @@ export const App: React.FC = () => {
 
   // Delete Habit
   const handleDeleteHabit = (id: string) => {
-    if (confirm('Are you sure you want to remove this habit from tracking?')) {
+    if (confirm('Are you sure you want to remove this habit?')) {
       setHabits(habits.filter((h) => h.id !== id));
     }
   };
 
-  // Navigation handlers
+  // Load Curated Starter Template
+  const handleLoadTemplate = (templateName: string) => {
+    const template = HABIT_TEMPLATES[templateName];
+    if (!template) return;
+
+    const newItems: Habit[] = template.map((item, idx) => ({
+      ...item,
+      id: `h_tpl_${Date.now()}_${idx}`,
+      createdAt: new Date().toISOString(),
+    }));
+
+    setHabits(newItems);
+  };
+
+  // Month navigation
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
       setCurrentMonth(11);
@@ -275,10 +292,6 @@ export const App: React.FC = () => {
     setSoundEnabled(next);
   };
 
-  const handleToggleTheme = () => {
-    setTheme(theme === 'pastel' ? 'dark' : 'pastel');
-  };
-
   const handleExportCSV = () => {
     exportMonthToCSV(
       currentYear,
@@ -290,7 +303,7 @@ export const App: React.FC = () => {
   };
 
   const handleResetMonth = () => {
-    if (confirm(`Reset all habit completions for ${MONTH_NAMES[currentMonth]} ${currentYear}?`)) {
+    if (confirm(`Reset all habit checkmarks for ${MONTH_NAMES[currentMonth]} ${currentYear}?`)) {
       setMonthData({
         ...monthData,
         completions: {},
@@ -298,14 +311,23 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleLogout = () => {
+    logoutUser();
+    setCurrentUser({
+      id: `usr_${Date.now()}`,
+      name: 'Guest User',
+      email: 'guest@mrd.app',
+      avatar: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Guest',
+      isPro: false,
+      plan: 'free_trial',
+      planPrice: '₹20/month',
+    });
+  };
+
   return (
-    <div className={`min-h-screen py-8 px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${
-      theme === 'pastel' 
-        ? 'bg-[#F9FAF8] text-slate-800' 
-        : 'bg-[#0B0F19] text-slate-100'
-    }`}>
+    <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 bg-[#FAFBF8] text-slate-800 transition-colors duration-300">
       <div className="max-w-[1360px] mx-auto">
-        {/* Navigation & Header */}
+        {/* Top Header & Navigation */}
         <Header
           currentYear={currentYear}
           currentMonth={currentMonth}
@@ -314,16 +336,18 @@ export const App: React.FC = () => {
           onMonthChange={setCurrentMonth}
           onYearChange={setCurrentYear}
           onJumpToday={handleJumpToday}
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
           soundEnabled={soundOn}
           onToggleSound={handleToggleSound}
           onOpenTodayFocus={() => setIsTodayFocusOpen(true)}
           onExportCSV={handleExportCSV}
           onResetMonth={handleResetMonth}
+          currentUser={currentUser}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenPricing={() => setIsPricingOpen(true)}
+          onLogout={handleLogout}
         />
 
-        {/* Top 4 KPI Metrics */}
+        {/* 4 Pastel Metric KPI Cards */}
         <MetricCards
           completionPercentage={completionPercentage}
           totalCompleted={totalCompleted}
@@ -331,7 +355,7 @@ export const App: React.FC = () => {
           stats={stats}
         />
 
-        {/* Mr D AI Coach Insight Banner */}
+        {/* Mr D AI Behavioral Coach Banner */}
         <AiCoachWidget
           completionPercentage={completionPercentage}
           habits={habits}
@@ -354,7 +378,7 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {/* The Core Spreadsheet Matrix */}
+        {/* The Core Spreadsheet Matrix in Mix of Pastels */}
         <div className="mb-8">
           <HabitSpreadsheet
             currentYear={currentYear}
@@ -367,29 +391,32 @@ export const App: React.FC = () => {
             onToggleCell={handleToggleCell}
             onAddHabit={handleAddHabit}
             onDeleteHabit={handleDeleteHabit}
+            onLoadTemplate={handleLoadTemplate}
           />
         </div>
 
-        {/* Bottom Streako Philosophy Features Bar */}
-        <footer className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        {/* Bottom Professional Footer with ₹20/mo SaaS notice & reusability */}
+        <footer className="mt-8 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 font-medium">
+            <span className="flex items-center gap-1.5 font-medium text-slate-600">
               <RefreshCw className="w-3.5 h-3.5 text-emerald-500" /> Re-use Over & Over Every Month
             </span>
-            <span className="flex items-center gap-1.5 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-sky-500" /> 100% Offline & Private LocalStorage
+            <span className="flex items-center gap-1.5 font-medium text-slate-600">
+              <ShieldCheck className="w-3.5 h-3.5 text-sky-500" /> 100% Private Local-First Storage
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={() => exportBackupJSON(habits, monthData, stats)}
-              className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-purple-400 transition"
+              className="text-xs font-semibold text-slate-700 hover:text-rose-500 transition"
             >
-              Backup All Data (JSON)
+              Export JSON Backup
             </button>
             <span>•</span>
-            <span>Crafted for Jahnavi Lalitha</span>
+            <span className="font-semibold text-slate-700">Mr D Pro • ₹20 / month</span>
+            <span>•</span>
+            <span>By Jahnavi Lalitha</span>
           </div>
         </footer>
 
@@ -403,6 +430,21 @@ export const App: React.FC = () => {
           year={currentYear}
           completions={monthData.completions}
           onToggleCell={handleToggleCell}
+        />
+
+        {/* User Login & Registration Modal */}
+        <AuthModal
+          isOpen={isAuthOpen}
+          onClose={() => setIsAuthOpen(false)}
+          onLoginSuccess={(user) => setCurrentUser(user)}
+        />
+
+        {/* ₹20/month Pro Subscription Modal */}
+        <PricingModal
+          isOpen={isPricingOpen}
+          onClose={() => setIsPricingOpen(false)}
+          currentUser={currentUser}
+          onUpgradeSuccess={(user) => setCurrentUser(user)}
         />
       </div>
     </div>

@@ -5,16 +5,15 @@ export const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-export const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']; // Monday first
+export const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']; // Monday to Sunday
 
 export const getDaysInMonth = (year: number, month: number): number => {
   return new Date(year, month + 1, 0).getDate();
 };
 
-// Returns day of week for a specific day in month: 0=Mon, 1=Tue, ..., 6=Sun
 export const getDayOfWeekIndex = (year: number, month: number, day: number): number => {
   const jsDay = new Date(year, month, day).getDay(); // 0 is Sunday
-  return jsDay === 0 ? 6 : jsDay - 1; // Map so 0 is Monday, 6 is Sunday
+  return jsDay === 0 ? 6 : jsDay - 1; // 0=Monday, 6=Sunday
 };
 
 export const getWeekdayLetter = (year: number, month: number, day: number): string => {
@@ -29,50 +28,55 @@ export const getWeekMetaList = (daysCount: number): WeekMeta[] => {
       label: 'Week 1',
       days: [],
       colorKey: 'w1',
-      bgHex: '#EEF2FF',      // Soft Indigo / Sky
-      accentHex: '#6366F1',
-      badgeHex: '#C7D2FE',
-      borderHex: '#A5B4FC',
+      bgHex: '#F0F7FF',       // Soft Pastel Sky
+      accentHex: '#60A5FA',
+      badgeHex: '#DBEAFE',
+      borderHex: '#93C5FD',
+      textHex: '#1E40AF',
     },
     {
       weekNum: 2,
       label: 'Week 2',
       days: [],
       colorKey: 'w2',
-      bgHex: '#FDF2F8',      // Rosy Pink / Coral
-      accentHex: '#EC4899',
-      badgeHex: '#FBCFE8',
-      borderHex: '#F472B6',
+      bgHex: '#FDF2F8',       // Soft Pastel Blush Rose
+      accentHex: '#F472B6',
+      badgeHex: '#FCE7F3',
+      borderHex: '#FBCFE8',
+      textHex: '#9D174D',
     },
     {
       weekNum: 3,
       label: 'Week 3',
       days: [],
       colorKey: 'w3',
-      bgHex: '#ECFDF5',      // Mint Teal
-      accentHex: '#10B981',
-      badgeHex: '#A7F3D0',
-      borderHex: '#34D399',
+      bgHex: '#F0FDF4',       // Soft Pastel Mint
+      accentHex: '#34D399',
+      badgeHex: '#DCFCE7',
+      borderHex: '#A7F3D0',
+      textHex: '#065F46',
     },
     {
       weekNum: 4,
       label: 'Week 4',
       days: [],
       colorKey: 'w4',
-      bgHex: '#FFFBEB',      // Pastel Amber / Gold
-      accentHex: '#F59E0B',
-      badgeHex: '#FDE68A',
-      borderHex: '#FBBF24',
+      bgHex: '#FFFBEB',       // Soft Pastel Buttercup Amber
+      accentHex: '#FBBF24',
+      badgeHex: '#FEF3C7',
+      borderHex: '#FDE68A',
+      textHex: '#92400E',
     },
     {
       weekNum: 5,
       label: 'Week 5',
       days: [],
       colorKey: 'w5',
-      bgHex: '#F5F3FF',      // Soft Lavender / Lilac
-      accentHex: '#8B5CF6',
-      badgeHex: '#DDD6FE',
-      borderHex: '#A78BFA',
+      bgHex: '#F5F3FF',       // Soft Pastel Lavender
+      accentHex: '#A78BFA',
+      badgeHex: '#EDE9FE',
+      borderHex: '#DDD6FE',
+      textHex: '#5B21B6',
     },
   ];
 
@@ -84,7 +88,6 @@ export const getWeekMetaList = (daysCount: number): WeekMeta[] => {
     else weeks[4].days.push(d);
   }
 
-  // Filter out Week 5 if month has 28 days and no days in week 5
   return weeks.filter((w) => w.days.length > 0);
 };
 

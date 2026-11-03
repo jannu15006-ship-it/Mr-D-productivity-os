@@ -1,18 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MONTH_NAMES } from '../utils/calendar';
-import { ThemeMode } from '../types';
+import { UserProfile } from '../types';
 import { 
   ChevronLeft, 
   ChevronRight, 
   Calendar, 
   Volume2, 
   VolumeX, 
-  Sun, 
-  Moon, 
   Download, 
   RotateCcw, 
   Target,
-  Sparkles
+  Sparkles,
+  User,
+  LogOut,
+  Zap
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -23,13 +24,15 @@ interface HeaderProps {
   onMonthChange: (m: number) => void;
   onYearChange: (y: number) => void;
   onJumpToday: () => void;
-  theme: ThemeMode;
-  onToggleTheme: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onOpenTodayFocus: () => void;
   onExportCSV: () => void;
   onResetMonth: () => void;
+  currentUser: UserProfile;
+  onOpenAuth: () => void;
+  onOpenPricing: () => void;
+  onLogout: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -40,54 +43,73 @@ export const Header: React.FC<HeaderProps> = ({
   onMonthChange,
   onYearChange,
   onJumpToday,
-  theme,
-  onToggleTheme,
   soundEnabled,
   onToggleSound,
   onOpenTodayFocus,
   onExportCSV,
   onResetMonth,
+  currentUser,
+  onOpenAuth,
+  onOpenPricing,
+  onLogout,
 }) => {
+  const [showUserMenu, setShowUserMenu] = useState(false);
+
   return (
-    <header className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
-      {/* Logo & Title */}
+    <header className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-200/80">
+      {/* 1. App Logo & Brand: STRICTLY Mr D */}
       <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-400 via-teal-300 to-amber-200 dark:from-purple-600 dark:to-indigo-500 flex items-center justify-center shadow-md shadow-emerald-500/10">
-          <Sparkles className="w-6 h-6 text-emerald-900 dark:text-white" />
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-200 via-rose-100 to-indigo-100 flex items-center justify-center shadow-xs border border-pink-200/80">
+          <Sparkles className="w-6 h-6 text-rose-500" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-serif font-bold text-slate-800 dark:text-white tracking-tight">
-              Streako <span className="text-sm font-sans font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-purple-900/60 dark:text-purple-300">Mr D OS</span>
+            <h1 className="text-2xl font-serif font-black text-slate-800 tracking-tight">
+              Mr D
             </h1>
+            <span className="text-[11px] font-sans font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+              Productivity OS
+            </span>
+            {currentUser.isPro ? (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
+                <Zap className="w-3 h-3 fill-amber-500 text-amber-500" /> Pro (₹20/mo)
+              </span>
+            ) : (
+              <button
+                onClick={onOpenPricing}
+                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition"
+              >
+                Upgrade ₹20/mo
+              </button>
+            )}
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Turn consistency into a game • ADHD-friendly visual progress
+          <p className="text-xs text-slate-500 font-medium">
+            Turn consistency into a game • Pastel gamified habit OS
           </p>
         </div>
       </div>
 
-      {/* Month Navigation & Controls */}
+      {/* 2. Controls & Month Navigation & User Profile */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         {/* Month Selector Bar */}
-        <div className="flex items-center bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shadow-sm p-1">
+        <div className="flex items-center bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-1">
           <button
             onClick={onPrevMonth}
-            className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+            className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition"
             title="Previous month"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
           <div className="flex items-center px-2 gap-1.5">
-            <Calendar className="w-4 h-4 text-emerald-600 dark:text-purple-400 hidden sm:block" />
+            <Calendar className="w-4 h-4 text-rose-400 hidden sm:block" />
             <select
               value={currentMonth}
               onChange={(e) => onMonthChange(Number(e.target.value))}
-              className="bg-transparent font-serif font-bold text-base text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+              className="bg-transparent font-serif font-bold text-base text-slate-800 focus:outline-none cursor-pointer"
             >
               {MONTH_NAMES.map((name, idx) => (
-                <option key={name} value={idx} className="font-sans text-slate-900 bg-white dark:bg-slate-800">
+                <option key={name} value={idx} className="font-sans text-slate-900 bg-white">
                   {name}
                 </option>
               ))}
@@ -96,10 +118,10 @@ export const Header: React.FC<HeaderProps> = ({
             <select
               value={currentYear}
               onChange={(e) => onYearChange(Number(e.target.value))}
-              className="bg-transparent font-sans font-semibold text-xs text-slate-500 dark:text-slate-400 focus:outline-none cursor-pointer"
+              className="bg-transparent font-sans font-semibold text-xs text-slate-500 focus:outline-none cursor-pointer"
             >
               {[2024, 2025, 2026, 2027, 2028].map((yr) => (
-                <option key={yr} value={yr} className="text-slate-900 bg-white dark:bg-slate-800">
+                <option key={yr} value={yr} className="text-slate-900 bg-white">
                   {yr}
                 </option>
               ))}
@@ -108,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onNextMonth}
-            className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+            className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition"
             title="Next month"
           >
             <ChevronRight className="w-4 h-4" />
@@ -118,15 +140,15 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Jump to Today Button */}
         <button
           onClick={onJumpToday}
-          className="px-3 py-2 text-xs font-semibold rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm"
+          className="px-3 py-2 text-xs font-semibold rounded-2xl bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 transition shadow-2xs"
         >
           Today
         </button>
 
-        {/* Today Focus Mode (ADHD Friendly) */}
+        {/* ADHD Today Focus Mode Button */}
         <button
           onClick={onOpenTodayFocus}
-          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95"
+          className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-2xl bg-rose-400 hover:bg-rose-500 text-white shadow-xs transition active:scale-95"
           title="Open distraction-free checklist for today"
         >
           <Target className="w-4 h-4" />
@@ -136,29 +158,20 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Sound Toggle */}
         <button
           onClick={onToggleSound}
-          className={`p-2 rounded-2xl border transition shadow-sm ${
+          className={`p-2 rounded-2xl border transition shadow-2xs ${
             soundEnabled
-              ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300'
-              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400'
+              ? 'bg-amber-50 border-amber-200 text-amber-700'
+              : 'bg-white border-slate-200 text-slate-400'
           }`}
           title={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
         >
           {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
         </button>
 
-        {/* Theme Toggle */}
-        <button
-          onClick={onToggleTheme}
-          className="p-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm"
-          title={theme === 'pastel' ? 'Switch to Dark Cyber OS' : 'Switch to Streako Pastel'}
-        >
-          {theme === 'pastel' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-amber-400" />}
-        </button>
-
         {/* Export CSV */}
         <button
           onClick={onExportCSV}
-          className="p-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm"
+          className="p-2 rounded-2xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition shadow-2xs"
           title="Export spreadsheet to CSV (Excel / Sheets)"
         >
           <Download className="w-4 h-4" />
@@ -167,11 +180,81 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Reset Month */}
         <button
           onClick={onResetMonth}
-          className="p-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-red-600 hover:border-red-200 transition shadow-sm"
+          className="p-2 rounded-2xl bg-white border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-200 transition shadow-2xs"
           title="Reset this month's checkmarks"
         >
           <RotateCcw className="w-4 h-4" />
         </button>
+
+        {/* User Profile Pill & Dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => setShowUserMenu(!showUserMenu)}
+            className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-2xl bg-white border border-slate-200/90 hover:border-rose-300 transition shadow-2xs"
+          >
+            <img
+              src={currentUser.avatar}
+              alt={currentUser.name}
+              className="w-7 h-7 rounded-xl object-cover bg-rose-100"
+            />
+            <span className="text-xs font-semibold text-slate-800 max-w-[100px] truncate hidden sm:inline">
+              {currentUser.name}
+            </span>
+          </button>
+
+          {showUserMenu && (
+            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200/90 shadow-xl p-2 z-50 animate-fadeIn text-xs">
+              <div className="p-2.5 border-b border-slate-100 mb-1">
+                <p className="font-bold text-slate-900 truncate">{currentUser.name}</p>
+                <p className="text-[11px] text-slate-400 truncate">{currentUser.email}</p>
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    currentUser.isPro 
+                      ? 'bg-amber-100 text-amber-800' 
+                      : 'bg-slate-100 text-slate-600'
+                  }`}>
+                    {currentUser.isPro ? 'Pro Plan (₹20/mo)' : 'Free Trial'}
+                  </span>
+                </div>
+              </div>
+
+              {!currentUser.isPro && (
+                <button
+                  onClick={() => {
+                    setShowUserMenu(false);
+                    onOpenPricing();
+                  }}
+                  className="w-full text-left p-2 rounded-xl text-rose-700 bg-rose-50 hover:bg-rose-100 font-semibold mb-1 flex items-center gap-2"
+                >
+                  <Sparkles className="w-4 h-4 text-rose-500" />
+                  <span>Upgrade to Pro (₹20/mo)</span>
+                </button>
+              )}
+
+              <button
+                onClick={() => {
+                  setShowUserMenu(false);
+                  onOpenAuth();
+                }}
+                className="w-full text-left p-2 rounded-xl text-slate-700 hover:bg-slate-50 font-medium flex items-center gap-2"
+              >
+                <User className="w-4 h-4 text-slate-400" />
+                <span>Switch / Manage Account</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setShowUserMenu(false);
+                  onLogout();
+                }}
+                className="w-full text-left p-2 rounded-xl text-red-600 hover:bg-red-50 font-medium flex items-center gap-2"
+              >
+                <LogOut className="w-4 h-4 text-red-400" />
+                <span>Log Out</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
