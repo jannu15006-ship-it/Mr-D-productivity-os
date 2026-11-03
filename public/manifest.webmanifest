@@ -1,0 +1,21 @@
+{
+  "short_name": "Mr D",
+  "name": "Mr D: AI Productivity OS",
+  "description": "Gamified pastel habit tracking & daily diary operating system",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFBF8",
+  "theme_color": "#FAFBF8",
+  "icons": [
+    {
+      "src": "https://api.dicebear.com/7.x/shapes/svg?seed=MrD&backgroundColor=ffd5dc",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "https://api.dicebear.com/7.x/shapes/svg?seed=MrD&backgroundColor=ffd5dc",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

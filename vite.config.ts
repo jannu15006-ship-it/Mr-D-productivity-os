@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 4173,
+    host: true, // Expose to LAN so any device on your WiFi can access
   },
   build: {
     sourcemap: true,

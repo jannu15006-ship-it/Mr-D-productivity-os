@@ -34,6 +34,7 @@ export interface UserProfile {
   plan: 'free_trial' | 'pro_monthly';
   planPrice: string; // "₹20/month"
   subscribedDate?: string;
+  customUpiId?: string;
 }
 
 export interface WeekMeta {
@@ -47,3 +48,21 @@ export interface WeekMeta {
   borderHex: string;
   textHex: string;
 }
+
+export type DiaryMood = 'happy' | 'energy' | 'calm' | 'reflective' | 'tired';
+
+export interface DiaryEntry {
+  id: string;
+  dateString: string; // YYYY-MM-DD
+  mood: DiaryMood;
+  title: string;
+  highlight: string;
+  gratitude: string;
+  content: string;
+  tomorrowFocus: string;
+  tags: string[];
+  updatedAt: string;
+}
+
+export type ActiveTab = 'tracker' | 'diary';
+export type AmbientSoundType = 'off' | 'rain' | 'waves' | 'brown' | 'zen';

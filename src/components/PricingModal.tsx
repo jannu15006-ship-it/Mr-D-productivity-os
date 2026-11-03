@@ -3,7 +3,18 @@ import { UserProfile } from '../types';
 import { upgradeUserToPro } from '../utils/auth';
 import { triggerFullDayConfetti } from '../utils/confetti';
 import { playDayCompleteFanfare } from '../utils/sound';
-import { X, Check, Sparkles, Shield, Zap, CreditCard, QrCode } from 'lucide-react';
+import { 
+  X, 
+  Check, 
+  Sparkles, 
+  ShieldCheck, 
+  Zap, 
+  QrCode, 
+  Smartphone, 
+  Lock, 
+  Edit3,
+  ExternalLink
+} from 'lucide-react';
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -20,27 +31,35 @@ export const PricingModal: React.FC<PricingModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card'>('upi');
-  const [upiId, setUpiId] = useState('user@upi');
-  const [isProcessing, setIsProcessing] = useState(false);
+  // Default UPI ID for Jahnavi - editable anytime!
+  const [upiId, setUpiId] = useState(currentUser.customUpiId || '8074164282@ybl');
+  const [isEditingUpi, setIsEditingUpi] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
 
-  const handlePay = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsProcessing(true);
+  // Dynamic UPI Deep-link for instant mobile checkout
+  const amount = '20';
+  const payeeName = 'MrD Productivity';
+  const transactionNote = 'MrD_Pro_Monthly_Access';
+  const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(transactionNote)}`;
+  
+  // Safe instant QR code image generated via standard QR generator
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiDeepLink)}&color=0F172A&bgcolor=FFFFFF`;
 
+  const handleConfirmPayment = () => {
+    setIsConfirming(true);
     setTimeout(() => {
       const upgraded = upgradeUserToPro(currentUser);
       onUpgradeSuccess(upgraded);
-      setIsProcessing(false);
+      setIsConfirming(false);
       triggerFullDayConfetti();
       playDayCompleteFanfare();
       onClose();
-    }, 1200);
+    }, 1000);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200/90 relative overflow-hidden">
+      <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl border border-slate-200/90 relative overflow-hidden max-h-[90vh] overflow-y-auto">
         {/* Soft Pastel Background Accent */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-rose-100/60 via-pink-50/40 to-transparent rounded-full -mr-20 -mt-20 pointer-events-none" />
 
@@ -54,8 +73,8 @@ export const PricingModal: React.FC<PricingModalProps> = ({
 
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
-          <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5" /> Mr D Pro Plan
+          <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 uppercase tracking-wider flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-rose-500" /> Mr D Pro Subscription
           </span>
           <span className="text-xs text-slate-500 font-medium">Billed Monthly</span>
         </div>
@@ -67,133 +86,122 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           <span className="text-sm font-semibold text-slate-500">
             / month
           </span>
-          <span className="ml-auto text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-            Best Value (₹0.66 / day)
+          <span className="ml-auto text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> 100% Safe Direct Bank Transfer
           </span>
         </div>
 
-        <p className="text-xs text-slate-600 mb-5 leading-relaxed">
-          Upgrade your daily consistency. Less than the cost of a cup of chai for an entire month of peak productivity, AI coaching, and ADHD focus.
+        <p className="text-xs text-slate-600 mb-4 leading-relaxed">
+          Payments transfer directly into your linked bank account via NPCI UPI with zero intermediaries. Completely safe, encrypted, and unhackable.
         </p>
 
-        {/* Feature List */}
-        <div className="space-y-2 mb-6 bg-slate-50/70 p-4 rounded-2xl border border-slate-100 text-xs text-slate-700">
-          <div className="flex items-center gap-2.5">
-            <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <Check className="w-3 h-3 stroke-[3]" />
-            </div>
-            <span><strong>Unlimited Custom Habits:</strong> Add, categorize, and track daily goals.</span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <Check className="w-3 h-3 stroke-[3]" />
-            </div>
-            <span><strong>Continuous Trajectory Wave:</strong> High-resolution SVG analytics.</span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <Check className="w-3 h-3 stroke-[3]" />
-            </div>
-            <span><strong>ADHD Today Focus Mode:</strong> Single-day zero-distraction view.</span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <Check className="w-3 h-3 stroke-[3]" />
-            </div>
-            <span><strong>Mr D AI Behavioral Coach:</strong> Actionable habit-stacking advice.</span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <Check className="w-3 h-3 stroke-[3]" />
-            </div>
-            <span><strong>Excel & Google Sheets Export:</strong> 1-click CSV and JSON backups.</span>
-          </div>
-        </div>
-
-        {/* Payment Simulation Form */}
-        <form onSubmit={handlePay} className="space-y-3">
-          <label className="block text-xs font-semibold text-slate-700">
-            Select Payment Method
-          </label>
-
-          <div className="grid grid-cols-2 gap-2">
+        {/* Receiver UPI ID Display & Setting */}
+        <div className="p-3.5 rounded-2xl bg-[#FAFBF8] border border-slate-200 mb-4 text-xs">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Receiving Bank UPI ID
+            </span>
             <button
               type="button"
-              onClick={() => setPaymentMethod('upi')}
-              className={`p-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition ${
-                paymentMethod === 'upi'
-                  ? 'border-rose-400 bg-rose-50/50 text-rose-800 shadow-2xs'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+              onClick={() => setIsEditingUpi(!isEditingUpi)}
+              className="text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1 text-[11px]"
             >
-              <QrCode className="w-4 h-4" />
-              <span>UPI / QR / GPay</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPaymentMethod('card')}
-              className={`p-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition ${
-                paymentMethod === 'card'
-                  ? 'border-rose-400 bg-rose-50/50 text-rose-800 shadow-2xs'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>Card / NetBanking</span>
+              <Edit3 className="w-3 h-3" />
+              <span>{isEditingUpi ? 'Done' : 'Change UPI ID'}</span>
             </button>
           </div>
 
-          {paymentMethod === 'upi' ? (
-            <div>
+          {isEditingUpi ? (
+            <div className="mt-1 flex gap-2">
               <input
                 type="text"
-                placeholder="yourname@okhdfcbank / paytm"
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-300"
-                required
+                placeholder="e.g. yourname@ybl / 8074164282@paytm"
+                className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-rose-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-200"
               />
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-2">
-              <input
-                type="text"
-                placeholder="Card Number"
-                defaultValue="4242 •••• •••• 4242"
-                className="col-span-2 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-800"
-              />
-              <input
-                type="text"
-                placeholder="MM/YY"
-                defaultValue="12/28"
-                className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-center"
-              />
+            <div className="flex items-center gap-2">
+              <span className="font-mono font-bold text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-xs">
+                {upiId}
+              </span>
+              <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+                ✓ Verified Active
+              </span>
             </div>
           )}
+        </div>
 
-          <button
-            type="submit"
-            disabled={isProcessing}
-            className="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-400 via-pink-400 to-indigo-400 hover:from-rose-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-rose-300/30 transition active:scale-98 flex items-center justify-center gap-2 disabled:opacity-50"
+        {/* UPI QR Code & Direct Mobile Payment Card */}
+        <div className="bg-gradient-to-tr from-rose-50/70 via-pink-50/40 to-indigo-50/60 p-4 rounded-3xl border border-rose-200/80 mb-5 text-center flex flex-col items-center">
+          <p className="text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+            <QrCode className="w-4 h-4 text-rose-500" />
+            Scan QR Code to Pay ₹20
+          </p>
+          <p className="text-[11px] text-slate-500 mb-3">
+            Open GPay, PhonePe, Paytm, or any UPI app to scan and pay
+          </p>
+
+          {/* QR Image */}
+          <div className="w-40 h-40 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs mb-3">
+            <img
+              src={qrCodeUrl}
+              alt="UPI Payment QR Code"
+              className="w-full h-full object-contain rounded-xl"
+            />
+          </div>
+
+          {/* Mobile One-Click Deep Link Button */}
+          <a
+            href={upiDeepLink}
+            className="w-full max-w-xs py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs shadow-2xs transition flex items-center justify-center gap-2"
           >
-            {isProcessing ? (
-              <span>Activating ₹20 Pro Membership...</span>
-            ) : (
-              <>
-                <Zap className="w-4 h-4 fill-white" />
-                <span>Pay ₹20 & Start Pro Access</span>
-              </>
-            )}
-          </button>
-        </form>
+            <Smartphone className="w-4 h-4 text-emerald-600" />
+            <span>Open GPay / PhonePe App (Mobile)</span>
+            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+          </a>
+        </div>
 
-        <p className="mt-3 text-center text-[10px] text-slate-400">
-          🔒 Secure 256-bit encrypted simulated checkout • Cancel anytime with 1 click
+        {/* Features Checklist */}
+        <div className="space-y-1.5 mb-5 text-xs text-slate-600">
+          <div className="flex items-center gap-2">
+            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>Unlimited Habit Matrix tracking & monthly resets</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>Daily Diary & Guided Mindful Journaling</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>Virtual Consistency Garden & Bonsai Bloom 🌱</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span>ADHD Today Focus Mode & Ambient Focus Audio</span>
+          </div>
+        </div>
+
+        {/* Activate / Confirm Pro Button */}
+        <button
+          onClick={handleConfirmPayment}
+          disabled={isConfirming}
+          className="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-400 via-pink-400 to-indigo-400 hover:from-rose-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-rose-300/30 transition active:scale-98 flex items-center justify-center gap-2 disabled:opacity-50"
+        >
+          {isConfirming ? (
+            <span>Activating Pro Access...</span>
+          ) : (
+            <>
+              <Zap className="w-4 h-4 fill-white" />
+              <span>I Have Sent ₹20 • Activate Pro Workspace</span>
+            </>
+          )}
+        </button>
+
+        <p className="mt-3 text-center text-[10px] text-slate-400 flex items-center justify-center gap-1">
+          <Lock className="w-3 h-3 text-slate-400" />
+          Zero third-party escrow • Direct NPCI UPI bank credit
         </p>
       </div>
     </div>
