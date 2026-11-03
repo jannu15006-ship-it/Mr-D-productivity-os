@@ -1,0 +1,39 @@
+export type HabitCategory = 'wellness' | 'focus' | 'health' | 'learning' | 'routine';
+
+export interface Habit {
+  id: string;
+  title: string;
+  emoji: string;
+  category: HabitCategory;
+  goalDays: number;
+  createdAt: string;
+}
+
+export type HabitCompletionMap = Record<string, boolean>; // key: `${habitId}_${day}`
+
+export interface MonthData {
+  year: number;
+  month: number; // 0-indexed: 0 = Jan, 5 = June, 10 = Nov
+  completions: HabitCompletionMap;
+  notes?: Record<number, string>;
+}
+
+export interface UserStats {
+  xp: number;
+  level: number;
+  currentStreak: number;
+  bestStreak: number;
+}
+
+export type ThemeMode = 'pastel' | 'dark';
+
+export interface WeekMeta {
+  weekNum: number;
+  label: string;
+  days: number[];
+  colorKey: 'w1' | 'w2' | 'w3' | 'w4' | 'w5';
+  bgHex: string;
+  accentHex: string;
+  badgeHex: string;
+  borderHex: string;
+}
