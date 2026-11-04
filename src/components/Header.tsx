@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MONTH_NAMES } from '../utils/calendar';
 import { UserProfile } from '../types';
+import { usePWAInstall } from './InstallPrompt';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -13,7 +14,11 @@ import {
   Sparkles,
   User,
   LogOut,
-  Zap
+  Zap,
+  Smartphone,
+  Share,
+  PlusSquare,
+  X
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -54,6 +59,19 @@ export const Header: React.FC<HeaderProps> = ({
   onLogout,
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const { canInstall, isIOS, promptInstall, hasNativePrompt } = usePWAInstall();
+  const [showIosGuide, setShowIosGuide] = useState(false);
+  const [showDesktopGuide, setShowDesktopGuide] = useState(false);
+
+  const handleInstallClick = async () => {
+    if (isIOS) {
+      setShowIosGuide(true);
+    } else if (hasNativePrompt) {
+      await promptInstall();
+    } else {
+      setShowDesktopGuide(true);
+    }
+  };
 
   return (
     <header className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-200/80">
@@ -154,6 +172,18 @@ export const Header: React.FC<HeaderProps> = ({
           <Target className="w-4 h-4" />
           <span className="hidden sm:inline">Today Focus</span>
         </button>
+
+        {/* PWA Install App Button (Visible when installable) */}
+        {canInstall && (
+          <button
+            onClick={handleInstallClick}
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white shadow-xs transition active:scale-95"
+            title="Install Mr D as an app on your phone or PC"
+          >
+            <Download className="w-4 h-4" />
+            <span>Install App</span>
+          </button>
+        )}
 
         {/* Sound Toggle */}
         <button
@@ -256,6 +286,82 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
       </div>
+
+      {/* iOS Safari Guide Modal */}
+      {showIosGuide && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Smartphone className="w-5 h-5 text-rose-500" />
+                <h3 className="font-serif font-black text-lg text-slate-800">Install on iPhone / iPad</h3>
+              </div>
+              <button
+                onClick={() => setShowIosGuide(false)}
+                className="p-1 rounded-full hover:bg-slate-100 text-slate-400"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 mb-4 leading-relaxed">
+              Apple Safari lets you install Mr D directly to your home screen in 3 quick taps:
+            </p>
+            <ol className="space-y-3 text-xs text-slate-700 mb-6">
+              <li className="flex items-start gap-2.5 bg-rose-50/60 p-2.5 rounded-xl border border-rose-100">
+                <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 font-bold text-[11px]">1</div>
+                <div>Tap the <span className="font-bold inline-flex items-center gap-1 text-slate-900"><Share className="w-3.5 h-3.5 inline text-blue-500" /> Share</span> icon at the bottom of Safari.</div>
+              </li>
+              <li className="flex items-start gap-2.5 bg-rose-50/60 p-2.5 rounded-xl border border-rose-100">
+                <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 font-bold text-[11px]">2</div>
+                <div>Scroll down and select <span className="font-bold inline-flex items-center gap-1 text-slate-900"><PlusSquare className="w-3.5 h-3.5 inline text-slate-800" /> Add to Home Screen</span>.</div>
+              </li>
+              <li className="flex items-start gap-2.5 bg-rose-50/60 p-2.5 rounded-xl border border-rose-100">
+                <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 font-bold text-[11px]">3</div>
+                <div>Tap <span className="font-bold text-slate-900">Add</span> in the top right. Mr D will launch like a native app!</div>
+              </li>
+            </ol>
+            <button
+              onClick={() => setShowIosGuide(false)}
+              className="w-full py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm shadow-xs hover:bg-rose-600 transition"
+            >
+              Got it!
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop / Chrome Guide Modal */}
+      {showDesktopGuide && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Download className="w-5 h-5 text-rose-500" />
+                <h3 className="font-serif font-black text-lg text-slate-800">Install Mr D App</h3>
+              </div>
+              <button
+                onClick={() => setShowDesktopGuide(false)}
+                className="p-1 rounded-full hover:bg-slate-100 text-slate-400"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs text-slate-600 mb-6">
+              <p>Install Mr D directly on your device:</p>
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 space-y-2">
+                <div>• Look for the <strong>Install</strong> icon in the address bar (top right).</div>
+                <div>• Or click the browser menu (⋮) and choose <strong>"Install Mr D"</strong> / <strong>"Add to Home Screen"</strong>.</div>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowDesktopGuide(false)}
+              className="w-full py-2.5 rounded-xl bg-slate-800 text-white font-bold text-sm shadow-xs hover:bg-slate-900 transition"
+            >
+              Understood
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

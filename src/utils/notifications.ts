@@ -32,8 +32,8 @@ export const showLocalNotification = (title: string, body: string) => {
   try {
     new Notification(title, {
       body,
-      icon: 'https://api.dicebear.com/7.x/shapes/svg?seed=MrD&backgroundColor=ffd5dc',
-      badge: 'https://api.dicebear.com/7.x/shapes/svg?seed=MrD&backgroundColor=ffd5dc',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
       tag: 'mrd-reminder',
     });
   } catch {
@@ -41,7 +41,7 @@ export const showLocalNotification = (title: string, body: string) => {
     navigator.serviceWorker?.ready?.then((reg) => {
       reg.showNotification(title, {
         body,
-        icon: 'https://api.dicebear.com/7.x/shapes/svg?seed=MrD&backgroundColor=ffd5dc',
+        icon: '/icons/icon-192.png',
         tag: 'mrd-reminder',
       });
     });

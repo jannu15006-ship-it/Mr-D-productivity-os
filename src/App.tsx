@@ -55,6 +55,7 @@ import { DailyDiaryPage } from './components/DailyDiaryPage';
 import { VirtualGardenWidget } from './components/VirtualGardenWidget';
 import { AmbientPlayer } from './components/AmbientPlayer';
 import { StoryCardModal } from './components/StoryCardModal';
+import { InstallPrompt } from './components/InstallPrompt';
 import { 
   ShieldCheck, 
   RefreshCw, 
@@ -409,6 +410,9 @@ export const App: React.FC = () => {
         <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} onLoginSuccess={(user) => { setCurrentUser(user); setIsLoggedIn(true); }} />
         <PricingModal isOpen={isPricingOpen} onClose={() => setIsPricingOpen(false)} currentUser={currentUser} onUpgradeSuccess={(user) => setCurrentUser(user)} />
         <StoryCardModal isOpen={isStoryCardOpen} onClose={() => setIsStoryCardOpen(false)} monthName={MONTH_NAMES[currentMonth]} year={currentYear} completionPercentage={completionPercentage} totalCompleted={totalCompleted} stats={stats} topHabits={habits} userName={currentUser.name} />
+
+        {/* PWA Floating Install Banner */}
+        <InstallPrompt />
       </div>
     </div>
   );
