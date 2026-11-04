@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Mr D: Gamified Productivity OS",
+  "short_name": "Mr D",
+  "description": "Turn consistency into a game. Pastel habit tracker, daily diary, ADHD focus mode and productivity operating system.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAFBF8",
+  "theme_color": "#FAFBF8",
+  "categories": ["productivity", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
