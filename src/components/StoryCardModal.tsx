@@ -131,7 +131,7 @@ export const StoryCardModal: React.FC<StoryCardModalProps> = ({
           {/* Footer watermark */}
           <div className="mt-auto pt-2 border-t border-slate-200/60 w-full text-center">
             <span className="text-[9px] font-bold text-slate-500">
-              Tracked on Mr D • Join for ₹20/mo
+              Tracked on Mr D • Join for ₹39/mo
             </span>
           </div>
         </div>

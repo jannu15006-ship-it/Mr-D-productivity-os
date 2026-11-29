@@ -125,6 +125,22 @@ export const App: React.FC = () => {
     return <LandingLoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
+  // Strict Paywall: Lock entire app until ₹39 payment is confirmed
+  if (!currentUser.isPro) {
+    return (
+      <PricingModal
+        isOpen={true}
+        canClose={false}
+        currentUser={currentUser}
+        onUpgradeSuccess={(upgraded) => {
+          setCurrentUser(upgraded);
+          saveCurrentUser(upgraded);
+        }}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
   // ─── Logged-in dashboard below ───
 
   // Sync month data on navigation
@@ -399,7 +415,7 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-3">
             <button onClick={() => exportBackupJSON(habits, monthData, stats)} className="text-xs font-semibold text-slate-700 hover:text-rose-500 transition">Export JSON Backup</button>
             <span>•</span>
-            <span className="font-semibold text-slate-700">Mr D Pro • ₹20/month</span>
+            <span className="font-semibold text-slate-700">Mr D Pro • ₹39/month</span>
             <span>•</span>
             <span>By Jahnavi Lalitha</span>
           </div>

@@ -90,14 +90,14 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
             {currentUser.isPro ? (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
-                <Zap className="w-3 h-3 fill-amber-500 text-amber-500" /> Pro (₹20/mo)
+                <Zap className="w-3 h-3 fill-amber-500 text-amber-500" /> Pro (₹39/mo)
               </span>
             ) : (
               <button
                 onClick={onOpenPricing}
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition"
               >
-                Upgrade ₹20/mo
+                Upgrade ₹39/mo
               </button>
             )}
           </div>
@@ -243,7 +243,7 @@ export const Header: React.FC<HeaderProps> = ({
                       ? 'bg-amber-100 text-amber-800' 
                       : 'bg-slate-100 text-slate-600'
                   }`}>
-                    {currentUser.isPro ? 'Pro Plan (₹20/mo)' : 'Free Trial'}
+                    {currentUser.isPro ? 'Pro Plan (₹39/mo)' : 'Free Trial'}
                   </span>
                 </div>
               </div>
@@ -257,7 +257,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="w-full text-left p-2 rounded-xl text-rose-700 bg-rose-50 hover:bg-rose-100 font-semibold mb-1 flex items-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 text-rose-500" />
-                  <span>Upgrade to Pro (₹20/mo)</span>
+                  <span>Upgrade to Pro (₹39/mo)</span>
                 </button>
               )}
 

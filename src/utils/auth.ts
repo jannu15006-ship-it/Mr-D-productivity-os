@@ -10,7 +10,7 @@ export const DEFAULT_USER: UserProfile = {
   avatar: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Jahnavi&backgroundColor=ffd5dc,d1d4f9,b6e3f4',
   isPro: true,
   plan: 'pro_monthly',
-  planPrice: '₹20/month',
+  planPrice: '₹39/month',
   subscribedDate: '2026-11-01',
 };
 
@@ -41,7 +41,7 @@ export const upgradeUserToPro = (user: UserProfile): UserProfile => {
     ...user,
     isPro: true,
     plan: 'pro_monthly',
-    planPrice: '₹20/month',
+    planPrice: '₹39/month',
     subscribedDate: new Date().toISOString().split('T')[0],
   };
   saveCurrentUser(upgraded);
@@ -60,7 +60,7 @@ export const loginWithCredentials = (email: string, name?: string): UserProfile 
     avatar: `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name || email)}&backgroundColor=ffd5dc,d1d4f9,b6e3f4`,
     isPro: false,
     plan: 'free_trial',
-    planPrice: '₹20/month',
+    planPrice: '₹39/month',
   };
   saveCurrentUser(user);
   return user;

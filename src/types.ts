@@ -32,7 +32,7 @@ export interface UserProfile {
   avatar: string;
   isPro: boolean;
   plan: 'free_trial' | 'pro_monthly';
-  planPrice: string; // "₹20/month"
+  planPrice: string; // "₹39/month"
   subscribedDate?: string;
   customUpiId?: string;
 }

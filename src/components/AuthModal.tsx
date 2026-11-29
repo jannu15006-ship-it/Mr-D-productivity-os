@@ -166,7 +166,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Membership info */}
         <p className="mt-4 text-center text-[11px] text-slate-500">
-          Mr D Pro Access: <strong className="text-slate-800">₹20 / month</strong> • 100% Private Local-First
+          Mr D Pro Access: <strong className="text-slate-800">₹39 / month</strong> • 100% Private Local-First
         </p>
       </div>
     </div>

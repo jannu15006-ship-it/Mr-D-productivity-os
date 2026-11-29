@@ -88,7 +88,7 @@ export const LandingLoginPage: React.FC<LandingLoginPageProps> = ({ onLoginSucce
           </div>
 
           <div className="flex items-center gap-3 text-xs text-slate-500 pt-1">
-            <span className="font-bold text-slate-800">Pro Plan: ₹20 / month</span>
+            <span className="font-bold text-slate-800">Pro Plan: ₹39 / month</span>
             <span>•</span>
             <span>100% Private Local-First Storage</span>
           </div>
